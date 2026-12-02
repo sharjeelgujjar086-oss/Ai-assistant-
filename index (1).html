@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #f1f5f9;
+        }
+
+        .btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .api-bar {
+            display: none;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 24px;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .api-bar.open {
+            display: flex;
+        }
+
+        .api-bar input {
+            flex: 1;
+            min-width: 220px;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 24px 16px 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .msg {
+            padding: 14px 18px;
+            border-radius: 12px;
+            max-width: 85%;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+
+        .msg.ai {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            align-self: flex-start;
+        }
+
+        .msg.user {
+            background: #0f172a;
+            color: #ffffff;
+            align-self: flex-end;
+        }
+
+        .composer-wrap {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 16px;
+        }
+
+        .composer-inner {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .status-text {
+            font-size: 0.78rem;
+            color: #64748b;
+            min-height: 16px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .input-row input {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .input-row input:focus {
+            border-color: #0f172a;
+        }
+
+        .send-btn {
+            background: #0f172a;
+            color: #ffffff;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .send-btn:hover {
+            background: #1e293b;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">J.A.R.V.I.S.</div>
+    <div class="controls">
+        <button type="button" class="btn active" id="voice-btn" onclick="toggleVoice()">Voice: On</button>
+        <button type="button" class="btn" id="key-btn" onclick="toggleKeyBar()">API Key</button>
+    </div>
+</header>
+
+<div class="api-bar" id="api-bar">
+    <input type="password" id="api-key-input" placeholder="Paste Gemini API key (saved in browser only)">
+    <button type="button" class="btn active" onclick="saveKey()">Save</button>
+    <button type="button" class="btn" onclick="clearKey()">Remove</button>
+</div>
+
+<main id="chat">
+    <div class="msg ai">Assalam-o-Alaikum. Main J.A.R.V.I.S. hoon. Koi bhi sawaal poochein ya mic se bolein.</div>
+</main>
+
+<div class="composer-wrap">
+    <div class="composer-inner">
+        <div class="status-text" id="status"></div>
+        <div class="input-row">
+            <button type="button" class="btn" id="mic-btn" onclick="toggleMic()">Mic</button>
+            <input type="text" id="prompt" placeholder="Ask anything in English or Urdu..." onkeydown="if(event.key==='Enter') sendMessage()">
+            <button type="button" class="btn" id="stop-btn" style="display:none;" onclick="stopVoice()">Stop</button>
+            <button type="button" class="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let voiceOn = true;
+    let isListening = false;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.lang = "ur-PK";
+
+        recognition.onstart = () => {
+            isListening = true;
+            document.getElementById("mic-btn").classList.add("active");
+            document.getElementById("status").textContent = "Listening...";
+        };
+
+        recognition.onresult = (event) => {
+            let text = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                text += event.results[i][0].transcript;
+            }
+            document.getElementById("prompt").value = text;
+        };
+
+        recognition.onerror = (e) => {
+            document.getElementById("status").textContent = "Mic error: " + e.error;
+            stopMicUI();
+        };
+
+        recognition.onend = () => {
+            const val = document.getElementById("prompt").value.trim();
+            stopMicUI();
+            if (val) sendMessage();
+        };
+    }
+
+    function stopMicUI() {
+        isListening = false;
+        document.getElementById("mic-btn").classList.remove("active");
+        document.getElementById("status").textContent = "";
+    }
+
+    function toggleMic() {
+        if (!recognition) {
+            alert("Use Chrome or Edge for voice input.");
+            return;
+        }
+        stopVoice();
+        if (isListening) {
+            recognition.stop();
+        } else {
+            recognition.start();
+        }
+    }
+
+    function toggleVoice() {
+        voiceOn = !voiceOn;
+        const btn = document.getElementById("voice-btn");
+        btn.textContent = voiceOn ? "Voice: On" : "Voice: Off";
+        btn.classList.toggle("active", voiceOn);
+        if (!voiceOn) stopVoice();
+    }
+
+    function stopVoice() {
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+        document.getElementById("stop-btn").style.display = "none";
+    }
+
+    function speakText(text) {
+        if (!voiceOn || !("speechSynthesis" in window)) return;
+        stopVoice();
+
+        const clean = text.replace(/[*#_`~]/g, "");
+        const utter = new SpeechSynthesisUtterance(clean);
+        const voices = window.speechSynthesis.getVoices();
+        const hasUrdu = /[؀-ۿ]/.test(clean);
+
+        if (hasUrdu) {
+            utter.lang = "ur-PK";
+            const uv = voices.find(v => v.lang.toLowerCase().includes("ur") || v.lang.toLowerCase().includes("hi"));
+            if (uv) utter.voice = uv;
+        } else {
+            utter.lang = "en-US";
+            const ev = voices.find(v => v.lang.toLowerCase().includes("en"));
+            if (ev) utter.voice = ev;
+        }
+
+        utter.onstart = () => {
+            document.getElementById("stop-btn").style.display = "inline-block";
+        };
+        utter.onend = utter.onerror = () => {
+            document.getElementById("stop-btn").style.display = "none";
+        };
+
+        window.speechSynthesis.speak(utter);
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        updateKeyBtn();
+        if (!localStorage.getItem("gemini_api_key")) {
+            document.getElementById("api-bar").classList.add("open");
+        }
+    });
+
+    function toggleKeyBar() {
+        document.getElementById("api-bar").classList.toggle("open");
+    }
+
+    function updateKeyBtn() {
+        const hasKey = Boolean(localStorage.getItem("gemini_api_key"));
+        document.getElementById("key-btn").textContent = hasKey ? "API Key ✓" : "API Key";
+    }
+
+    function saveKey() {
+        const input = document.getElementById("api-key-input");
+        const val = input.value.trim();
+        if (!val) return;
+        localStorage.setItem("gemini_api_key", val);
+        input.value = "";
+        document.getElementById("api-bar").classList.remove("open");
+        updateKeyBtn();
+        addMsg("API key saved.", "ai");
+    }
+
+    function clearKey() {
+        localStorage.removeItem("gemini_api_key");
+        updateKeyBtn();
+        addMsg("API key removed.", "ai");
+    }
+
+    function detectSmartStyle(text) {
+        const t = text.toLowerCase();
+
+        // Formal cues: applications, official letters, reports, requests, notices, senior/official tone
+        const formalKeywords = [
+            "application", "letter", "report", "notice", "request", "official", "formal",
+            "memo", "complaint", "certificate", "dar requested", "darhwast", "darkhwast",
+            "respected", "sir", "madam", "authority", "department", "proposal", "statement"
+        ];
+        if (formalKeywords.some(k => t.includes(k))) {
+            return {
+                name: "Formal",
+                instruction: "Use a respectful, formal, and well-structured tone appropriate for official or serious communication."
+            };
+        }
+
+        // Simple cues: asking for easy/basic/child-friendly explanation or short plain answer
+        const simpleKeywords = [
+            "simple", "easy", "aasan", "asan", "samjha", "explain like", "eli5",
+            "basic", "short", "kam alfaaz", "kya hota hai", "kya hai", "matlab"
+        ];
+        if (simpleKeywords.some(k => t.includes(k))) {
+            return {
+                name: "Simple",
+                instruction: "Explain in very simple, plain everyday language without jargon or unnecessary complexity."
+            };
+        }
+
+        // Default Clear transition
+        return {
+            name: "Clear",
+            instruction: "Be clear, direct, accurate, and easy to follow without fluff or filler."
+        };
+    }
+
+    function addMsg(text, role) {
+        const chat = document.getElementById("chat");
+        const div = document.createElement("div");
+        div.className = "msg " + role;
+        div.textContent = text;
+        chat.appendChild(div);
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        return div;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById("prompt");
+        const text = input.value.trim();
+        if (!text) return;
+
+        const apiKey = localStorage.getItem("gemini_api_key");
+        if (!apiKey) {
+            document.getElementById("api-bar").classList.add("open");
+            addMsg("Please save your Gemini API key first.", "ai");
+            return;
+        }
+
+        stopVoice();
+        addMsg(text, "user");
+        input.value = "";
+
+        const style = detectSmartStyle(text);
+        const loading = addMsg("Thinking...", "ai");
+
+        const systemPrompt = [
+            "You are J.A.R.V.I.S., a smart bilingual assistant.",
+            style.instruction,
+            "Detect the user's language automatically and reply in that same language (English, Urdu script, or Roman Urdu).",
+            "Filter out filler, repetition, and unnecessary fluff."
+        ].join(" ");
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{ text: `${systemPrompt}
+
+User: ${text}` }]
+                    }]
+                })
+            });
+
+            const data = await res.json();
+            if (data.error) {
+                loading.textContent = "Error: " + data.error.message;
+                return;
+            }
+
+            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response.";
+            loading.textContent = reply;
+            speakText(reply);
+        } catch (err) {
+            loading.textContent = "Network error. Check your connection.";
+        }
+    }
+</script>
+
+</body>
+</html>
